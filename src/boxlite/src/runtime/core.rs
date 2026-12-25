@@ -506,8 +506,10 @@ impl BoxliteRuntime {
 
     /// REST-managed disk checkpoints. Operations return Unsupported on local runtimes.
     pub fn checkpoints(&self) -> CheckpointHandle {
-        CheckpointHandle::new(self.checkpoint_backend.as_ref().map(Arc::clone))
-            .with_usage(&self.usage)
+        CheckpointHandle::new(
+            self.checkpoint_backend.as_ref().map(Arc::clone),
+            &self.usage,
+        )
     }
 
     // ========================================================================
@@ -598,8 +600,8 @@ impl BoxliteRuntime {
         Ok(crate::runtime::ImageHandle::new(
             Arc::clone(&self.image_backend),
             self.registry_backend.as_ref().map(Arc::clone),
-        )
-        .with_usage(&self.usage))
+            &self.usage,
+        ))
     }
 
     // ========================================================================
@@ -632,9 +634,10 @@ impl BoxliteRuntime {
     /// ```
     pub fn volumes(&self) -> BoxliteResult<crate::runtime::VolumeHandle> {
         match &self.volume_backend {
-            Some(backend) => {
-                Ok(crate::runtime::VolumeHandle::new(Arc::clone(backend)).with_usage(&self.usage))
-            }
+            Some(backend) => Ok(crate::runtime::VolumeHandle::new(
+                Arc::clone(backend),
+                &self.usage,
+            )),
             None => Err(BoxliteError::Unsupported(
                 "Named volume operations are not available on this runtime".to_string(),
             )),
@@ -671,10 +674,10 @@ impl BoxliteRuntime {
     /// ```
     pub fn auth(&self) -> BoxliteResult<crate::runtime::auth::AuthHandle> {
         match &self.auth_backend {
-            Some(backend) => {
-                Ok(crate::runtime::auth::AuthHandle::new(Arc::clone(backend))
-                    .with_usage(&self.usage))
-            }
+            Some(backend) => Ok(crate::runtime::auth::AuthHandle::new(
+                Arc::clone(backend),
+                &self.usage,
+            )),
             None => Err(BoxliteError::Unsupported(
                 "identity (auth) is only available on REST runtimes".to_string(),
             )),
@@ -689,9 +692,10 @@ impl BoxliteRuntime {
     /// `Unsupported` on a local runtime, which publishes nothing.
     pub fn domains(&self) -> BoxliteResult<crate::runtime::DomainHandle> {
         match &self.domain_backend {
-            Some(backend) => {
-                Ok(crate::runtime::DomainHandle::new(Arc::clone(backend)).with_usage(&self.usage))
-            }
+            Some(backend) => Ok(crate::runtime::DomainHandle::new(
+                Arc::clone(backend),
+                &self.usage,
+            )),
             None => Err(BoxliteError::Unsupported(
                 "domains are only available on REST runtimes".to_string(),
             )),
